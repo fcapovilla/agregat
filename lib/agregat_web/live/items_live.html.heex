@@ -21,6 +21,9 @@
           <div class="item-content">
             <a class="item-content-title" href={item.url} target="_blank"><%= item.title %></a>
             <br>
+            <%= if String.contains?(item.url, "www.reddit.com") do %>
+              <a href={String.replace(item.url, "www.reddit.com", "old.reddit.com")} target="_blank"><button><i class="fab fa-reddit"></i> Old Reddit</button></a>
+            <% end %>
             <%= raw item.content %>
             <%= if item.medias do %>
               <br>
