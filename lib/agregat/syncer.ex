@@ -16,7 +16,11 @@ defmodule Agregat.Syncer do
       from f in Feed,
         where: datetime_add(f.last_sync, f.update_frequency, "minute") < ^DateTime.utc_now()
     )
-    |> Task.async_stream(&sync_feed/1, max_concurrency: 5, timeout: 30_000)
+    |> Task.async_stream(&sync_feed/1,
+      max_concurrency: 5,
+      timeout: 30_000,
+      on_timeout: :kill_task
+    )
     |> Enum.to_list()
   end
 

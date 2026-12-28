@@ -22,8 +22,8 @@ defmodule Agregat.HttpClient do
   def safe_get(url, redirects_left) do
     with :ok <- validate_url(url) do
       case get(url) do
-        {:ok, %Tesla.Env{status: status, headers: headers} = env} when status in 300..399 ->
-          location = headers["location"]
+        {:ok, %Tesla.Env{status: status} = env} when status in 300..399 ->
+          location = Tesla.get_header(env, "location")
 
           if redirects_left > 0 and is_binary(location) do
             safe_get(URI.merge(url, location) |> URI.to_string(), redirects_left - 1)
@@ -42,11 +42,11 @@ defmodule Agregat.HttpClient do
     uri = URI.parse(url)
 
     with scheme when scheme in ["http", "https"] <- uri.scheme,
-         host when is_binary(host) <- uri.host do
-      if public_host?(host),
-        do: :ok,
-        else: {:error, "Blocked internal address: " <> host}
+         host when is_binary(host) <- uri.host,
+         :ok <- public_host?(host) do
+      :ok
     else
+      {:error, _} = error -> error
       _ -> {:error, "Invalid URL: " <> url}
     end
   end
@@ -56,11 +56,23 @@ defmodule Agregat.HttpClient do
   defp public_host?(host) do
     case :inet.parse_address(String.to_charlist(host)) do
       {:ok, ip} ->
-        public_ip?(ip)
+        if public_ip?(ip),
+          do: :ok,
+          else: {:error, "Blocked internal address: " <> host}
 
       {:error, _} ->
         ips = resolve_host(host)
-        ips != [] and Enum.all?(ips, &public_ip?/1)
+
+        cond do
+          ips == [] ->
+            {:error, "Could not resolve host: " <> host}
+
+          Enum.all?(ips, &public_ip?/1) ->
+            :ok
+
+          true ->
+            {:error, "Blocked internal address: " <> host}
+        end
     end
   end
 
