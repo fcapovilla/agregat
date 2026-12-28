@@ -5,8 +5,6 @@ FROM elixir:1.12.3
 
 RUN apt-get update && \
   apt-get install -y postgresql-client && \
-  curl -sL https://deb.nodesource.com/setup_10.x | bash && \
-  apt-get install -y nodejs && \
   apt-get install -y build-essential
 
 # Install hex package manager
@@ -16,8 +14,6 @@ RUN mix local.rebar --force
 
 ENV MIX_ENV=prod
 ENV PORT=4000
-ENV DATABASE_URL=postgres://postgres:postgres:@localhost/agregat
-ENV SECRET_KEY_BASE=CHANGE_ME
 
 # Create app directory and copy the Elixir projects into it
 RUN mkdir /app
