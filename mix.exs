@@ -42,6 +42,9 @@ defmodule Agregat.MixProject do
       {:phoenix_live_reload, "~> 1.2", only: :dev},
       {:phoenix_live_view, "~> 0.17.5"},
       {:floki, ">= 0.30.0"},
+      {:html_sanitize_ex, "~> 1.4"},
+      # html_sanitize_ex also accepts mochiweb 2.x, which supports OTP 24.
+      {:mochiweb, "~> 2.15", override: true},
       {:phoenix_live_dashboard, "~> 0.6"},
       {:esbuild, "~> 0.2", runtime: Mix.env() == :dev},
       {:swoosh, "~> 1.3"},

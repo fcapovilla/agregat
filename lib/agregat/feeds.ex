@@ -466,30 +466,40 @@ defmodule Agregat.Feeds do
   end
 
   @doc """
-  Updates specific attributes of all items of a folder.
+  Updates specific attributes of all items of a folder belonging to the given user.
   """
-  def update_folder_items(folder_id, attrs) do
-    query = from i in Item, join: f in assoc(i, :feed), where: f.folder_id == ^folder_id
+  def update_folder_items(folder_id, attrs, user_id) do
+    query =
+      from i in Item,
+        join: f in assoc(i, :feed),
+        where: f.folder_id == ^folder_id and i.user_id == ^user_id
+
     Repo.update_all(query, set: Map.to_list(attrs))
 
     Repo.all(query)
     |> broadcast_items()
 
-    list_feeds(%{folder_id: folder_id})
+    list_feeds(%{folder_id: folder_id, user_id: user_id})
     |> update_unread_count()
   end
 
   @doc """
-  Updates specific attributes of all items of a feed.
+  Updates specific attributes of all items of a feed belonging to the given user.
   """
-  def update_feed_items(feed_id, attrs) do
-    query = from i in Item, where: i.feed_id == ^feed_id
+  def update_feed_items(feed_id, attrs, user_id) do
+    query = from i in Item, where: i.feed_id == ^feed_id and i.user_id == ^user_id
     Repo.update_all(query, set: Map.to_list(attrs))
 
-    Repo.all(query)
-    |> broadcast_items()
-    |> hd()
-    |> update_unread_count()
+    case Repo.all(query) do
+      [] ->
+        :ok
+
+      items ->
+        items
+        |> broadcast_items()
+        |> hd()
+        |> update_unread_count()
+    end
   end
 
   @doc """

@@ -4,13 +4,20 @@ defmodule AgregatWeb.FolderController do
   alias Agregat.Feeds
   alias Agregat.Feeds.Folder
 
+  # Only these folder fields may be set through the web forms. Everything else
+  # (especially user_id) is rejected to prevent mass assignment.
+  @allowed_params ~w(title position)
+
   def new(conn, _params) do
     changeset = Feeds.change_folder(%Folder{})
     render(conn, "new.html", changeset: changeset)
   end
 
   def create(conn, %{"folder" => folder_params}) do
-    folder_params = Map.put(folder_params, "user_id", conn.assigns.current_user.id)
+    folder_params =
+      folder_params
+      |> Map.take(@allowed_params)
+      |> Map.put("user_id", conn.assigns.current_user.id)
 
     case Feeds.create_folder(folder_params) do
       {:ok, _} ->
@@ -24,13 +31,14 @@ defmodule AgregatWeb.FolderController do
   end
 
   def edit(conn, %{"id" => id}) do
-    folder = Feeds.get_folder!(id)
+    folder = Feeds.get_folder!(id, user_id: conn.assigns.current_user.id)
     changeset = Feeds.change_folder(folder)
     render(conn, "edit.html", folder: folder, changeset: changeset)
   end
 
   def update(conn, %{"id" => id, "folder" => folder_params}) do
-    folder = Feeds.get_folder!(id)
+    folder = Feeds.get_folder!(id, user_id: conn.assigns.current_user.id)
+    folder_params = Map.take(folder_params, @allowed_params)
 
     case Feeds.update_folder(folder, folder_params) do
       {:ok, _} ->

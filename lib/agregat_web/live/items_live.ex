@@ -91,6 +91,23 @@ defmodule AgregatWeb.ItemsLive do
     end
   end
 
+  @doc false
+  # Sanitizes feed-provided HTML with a whitelist of tags, attributes and
+  # URI schemes before it is rendered raw in the template.
+  def sanitize_content(content) when is_binary(content), do: HtmlSanitizeEx.basic_html(content)
+  def sanitize_content(_), do: ""
+
+  @doc false
+  # Only allows http/https links; anything else (e.g. javascript:) becomes "#".
+  def safe_url(url) when is_binary(url) do
+    case URI.parse(url).scheme do
+      scheme when scheme in ["http", "https"] -> url
+      _ -> "#"
+    end
+  end
+
+  def safe_url(_), do: "#"
+
   defp fetch_items(%{assigns: %{params: params, page: page}} = socket) do
     filter = params |> Map.put(:user_id, socket.assigns.current_user.id) |> Map.drop(["all"])
     items = Feeds.list_items(filter, %{page: page})

@@ -24,7 +24,7 @@ defmodule Agregat.Syncer do
   Synchronize items for the feed in parameter.
   """
   def sync_feed(feed) do
-    with {:ok, data} <- Agregat.HttpClient.get(feed.url),
+    with {:ok, data} <- Agregat.HttpClient.safe_get(feed.url),
          {:ok, parsed_feed, _} <- parse_feed(feed, data.body) do
       update_feed(feed, parsed_feed)
     else

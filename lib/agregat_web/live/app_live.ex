@@ -127,25 +127,45 @@ defmodule AgregatWeb.AppLive do
 
   # Sets all items of a folder as `read`.
   def handle_event("mark-folder-read-" <> folder_id, _, socket) do
-    Feeds.update_folder_items(String.to_integer(folder_id), %{read: true})
+    Feeds.update_folder_items(
+      String.to_integer(folder_id),
+      %{read: true},
+      socket.assigns.current_user.id
+    )
+
     {:noreply, socket}
   end
 
   # Sets all items of a folder as not `read`.
   def handle_event("mark-folder-unread-" <> folder_id, _, socket) do
-    Feeds.update_folder_items(String.to_integer(folder_id), %{read: false})
+    Feeds.update_folder_items(
+      String.to_integer(folder_id),
+      %{read: false},
+      socket.assigns.current_user.id
+    )
+
     {:noreply, socket}
   end
 
   # Sets all items of a feed as `read`.
   def handle_event("mark-feed-read-" <> feed_id, _, socket) do
-    Feeds.update_feed_items(String.to_integer(feed_id), %{read: true})
+    Feeds.update_feed_items(
+      String.to_integer(feed_id),
+      %{read: true},
+      socket.assigns.current_user.id
+    )
+
     {:noreply, socket}
   end
 
   # Sets all items of a feed as not `read`.
   def handle_event("mark-feed-unread-" <> feed_id, _, socket) do
-    Feeds.update_feed_items(String.to_integer(feed_id), %{read: false})
+    Feeds.update_feed_items(
+      String.to_integer(feed_id),
+      %{read: false},
+      socket.assigns.current_user.id
+    )
+
     {:noreply, socket}
   end
 

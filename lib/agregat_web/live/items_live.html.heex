@@ -19,16 +19,16 @@
         </div>
         <template x-if="active">
           <div class="item-content">
-            <a class="item-content-title" href={item.url} target="_blank"><%= item.title %></a>
+            <a class="item-content-title" href={safe_url(item.url)} target="_blank"><%= item.title %></a>
             <br>
             <%= if String.contains?(item.url, "www.reddit.com") do %>
-              <a href={String.replace(item.url, "www.reddit.com", "old.reddit.com")} target="_blank"><button><i class="fab fa-reddit"></i> Old Reddit</button></a>
+              <a href={safe_url(String.replace(item.url, "www.reddit.com", "old.reddit.com"))} target="_blank"><button><i class="fab fa-reddit"></i> Old Reddit</button></a>
             <% end %>
-            <%= raw item.content %>
+            <%= raw sanitize_content(item.content) %>
             <%= if item.medias do %>
               <br>
               <%= for media <- item.medias do %>
-                <a href={media.url}><button><i class="fas fa-download"></i> <%= media.type %></button></a>
+                <a href={safe_url(media.url)}><button><i class="fas fa-download"></i> <%= media.type %></button></a>
               <% end %>
             <% end %>
           </div>

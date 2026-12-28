@@ -51,7 +51,7 @@ defmodule Agregat.FaviconFetcher do
   defp download_favicon(host) do
     url = host <> "/favicon.ico"
 
-    case Agregat.HttpClient.get(url) do
+    case Agregat.HttpClient.safe_get(url) do
       {:ok, response} ->
         headers = Enum.into(response.headers, %{})
 
