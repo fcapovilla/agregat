@@ -96,8 +96,9 @@ defmodule Agregat.HttpClient do
 
   # Blocks 0/8, 10/8, 100.64/10 (CGNAT), 127/8, 169.254/16 (link-local),
   # 172.16/12, 192.168/16 and 224/4 and above (multicast/reserved).
+  # Skipped when ALLOW_LOCAL_ADDRESSES env var is set to a truthy value.
   defp public_ip?({a, b, _c, _d}) do
-    not (
+    if allow_local_addresses?(), do: true, else: not (
       a == 0 or
         a == 10 or
         a == 127 or
@@ -109,8 +110,8 @@ defmodule Agregat.HttpClient do
     )
   end
 
-  defp public_ip?({0, 0, 0, 0, 0, 0, 0, 0}), do: false
-  defp public_ip?({0, 0, 0, 0, 0, 0, 0, 1}), do: false
+  defp public_ip?({0, 0, 0, 0, 0, 0, 0, 0}), do: allow_local_addresses?()
+  defp public_ip?({0, 0, 0, 0, 0, 0, 0, 1}), do: allow_local_addresses?()
 
   # IPv4-mapped IPv6 addresses (::ffff:a.b.c.d) are checked as IPv4.
   defp public_ip?({0, 0, 0, 0, 0, 0xFFFF, w6, w7}) do
@@ -118,7 +119,18 @@ defmodule Agregat.HttpClient do
   end
 
   # Blocks link-local (fe80::/10) and unique local (fc00::/7) addresses.
+  # Skipped when ALLOW_LOCAL_ADDRESSES env var is set to a truthy value.
   defp public_ip?({a, _b, _c, _d, _e, _f, _g, _h}) do
-    not ((a &&& 0xFFC0) == 0xFE80 or (a &&& 0xFE00) == 0xFC00)
+    if allow_local_addresses?(),
+      do: true,
+      else: not ((a &&& 0xFFC0) == 0xFE80 or (a &&& 0xFE00) == 0xFC00)
+  end
+
+  # Reads ALLOW_LOCAL_ADDRESSES env var. Truthy values: "1", "true", "yes".
+  defp allow_local_addresses? do
+    case System.get_env("ALLOW_LOCAL_ADDRESSES") do
+      val when val in ["1", "true", "yes"] -> true
+      _ -> false
+    end
   end
 end
